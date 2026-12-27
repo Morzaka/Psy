@@ -20,7 +20,7 @@ npm run build    # готовий сайт у dist/
 Worker підключено до цього репозиторію. Налаштування в Settings → Build:
 
 - Production branch: `main`
-- Build command: `npm run build`
+- Build command: порожньо, Wrangler збирає сайт сам (`build` у `wrangler.jsonc`)
 - Deploy command: `npx wrangler deploy`
 - Build variable `SITE_URL`: адреса сайту, наприклад `https://example.com`. З неї беруться
   посилання для Google та соцмереж.

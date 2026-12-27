@@ -1,9 +1,11 @@
 {
   // Cloudflare Workers: serves the built site from dist/ with no server code.
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
-  // Workers Builds replaces this with the name of the Worker it is connected to.
-  "name": "psy",
+  // Must match the name of the Worker in the Cloudflare dashboard.
+  "name": "aged-rain-39c7",
   "compatibility_date": "2026-12-01",
+  // Wrangler builds the site itself, so deploys work without a build command in the dashboard.
+  "build": { "command": "npm run build" },
   // Keeps the *.workers.dev address on. Domains are managed in the dashboard.
   "workers_dev": true,
   "assets": {

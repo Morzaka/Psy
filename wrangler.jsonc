@@ -1,5 +1,5 @@
 {
-  // Cloudflare Workers: serves the built site from dist/ with no server code.
+  // Static files only: with no "main" script, requests are free and unlimited.
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   // Must match the name of the Worker in the Cloudflare dashboard.
   "name": "aged-rain-39c7",
@@ -11,5 +11,7 @@
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page"
-  }
+  },
+  // Required by `wrangler preview`, which builds pull requests; nothing to set.
+  "previews": {}
 }

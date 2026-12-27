@@ -1,6 +1,6 @@
 # Сайт психолога Галини Євгенівни
 
-Односторінковий сайт на React і Vite. Адреса: https://morzaka.github.io/Psy/
+Односторінковий сайт на React і Vite. Адреса: https://evgenivna.com.ua/
 
 - Тексти, ціни й контакти: `src/content.ts`
 - Портрет: `public/portrait.webp`
@@ -22,7 +22,6 @@ Worker підключено до цього репозиторію. Налашт
 - Production branch: `main`
 - Build command: порожньо, Wrangler збирає сайт сам (`build` у `wrangler.jsonc`)
 - Deploy command: `npx wrangler deploy`
-- Build variable `SITE_URL`: адреса сайту, наприклад `https://example.com`. З неї беруться
-  посилання для Google та соцмереж.
 
-Решта параметрів у `wrangler.jsonc`. Домени додаються в Cloudflare, а не в цьому файлі.
+Worker лише віддає готові файли, без серверного коду. Параметри у `wrangler.jsonc`,
+адреса сайту для Google та соцмереж у `vite.config.ts`. Домени додаються в Cloudflare, а не в цьому файлі.

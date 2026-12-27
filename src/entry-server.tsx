@@ -1,7 +1,7 @@
 import {StrictMode} from 'react';
 import {renderToString} from 'react-dom/server';
 import App from './App.tsx';
-import {address, email, fullName, phone, services, socials} from './content.ts';
+import {address, email, fullName, phone, portrait, services, socials} from './content.ts';
 
 export const render = () =>
   renderToString(
@@ -16,7 +16,7 @@ export const jsonLd = () =>
     '@type': 'ProfessionalService',
     name: `Психолог ${fullName}`,
     url: __SITE_URL__,
-    image: `${__SITE_URL__}og.png`,
+    image: `${__SITE_URL__}${portrait}`,
     telephone: phone.e164,
     email,
     address: {

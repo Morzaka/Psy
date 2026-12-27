@@ -1,9 +1,11 @@
 import {useState, type FormEvent} from 'react';
 import {
-  about, address, approach, email, facts, faq, messengers, name, nav, phone,
-  portrait, principles, questions, services, socials,
+  about, address, approach, email, facts, faq, fullName, messengers, name, nav, phone,
+  principles, questions, services, socials,
 } from './content.ts';
-import {Scene} from './Scene.tsx';
+import {Flower, FlowerDefs, Patch, PortraitWall, type Kind} from './Flowers.tsx';
+
+const kinds: Kind[] = ['rose', 'yellow', 'orange', 'blue'];
 
 const telHref = `tel:${phone.e164}`;
 const price = (n: number) => `від ${n} грн`;
@@ -13,7 +15,7 @@ const Header = () => {
   const close = () => setOpen(false);
   return (
     <header className="top" onKeyDown={(e) => e.key === 'Escape' && close()}>
-      <a className="brand" href="#top" onClick={close}>{name}</a>
+      <a className="brand" href="#top" onClick={close}>{fullName}</a>
       <button
         className="menu" type="button" aria-expanded={open} aria-controls="nav"
         onClick={() => setOpen(!open)}
@@ -31,18 +33,18 @@ const Header = () => {
 const Hero = () => (
   <section className="hero">
     <div className="hero-text">
-      <h1>Шлях до вашої внутрішньої гармонії</h1>
+      <h1>Поговорімо про те, що вас турбує</h1>
       <p>
-        Допомагаю знайти відповіді на складні запитання, подолати тривогу та вибудувати здорові
-        стосунки з собою та світом.
+        Мене звати {name}, я практикуючий психолог з понад 30‑річним досвідом. Допомагаю подолати
+        тривогу та вибудувати здорові стосунки з собою та світом.
       </p>
       <div className="actions">
         <a className="btn" href="#contact">Записатись на сеанс</a>
         <a className="btn ghost" href="#services">Послуги та ціни</a>
       </div>
-      <p className="where">Приватна практика у Пустомитах і онлайн</p>
+      <p className="where">Пустомити та онлайн</p>
     </div>
-    <Scene />
+    <PortraitWall />
   </section>
 );
 
@@ -62,8 +64,9 @@ const Services = ({onPick}: {onPick: (title: string) => void}) => (
       Кожен запит унікальний, тому я підбираю методику індивідуально під ваші потреби та цілі.
     </p>
     <ul className="services">
-      {services.map((s) => (
+      {services.map((s, i) => (
         <li key={s.title}>
+          <Flower kind={kinds[i % kinds.length]} />
           <h3>{s.title}</h3>
           <p>{s.desc}</p>
           <strong>{price(s.priceFrom)}</strong>
@@ -83,9 +86,7 @@ const About = () => (
       {about.map((p) => <p key={p}>{p}</p>)}
     </div>
     <div className="about-side">
-      {portrait && (
-        <img src={`${import.meta.env.BASE_URL}${portrait}`} alt={`Психолог ${name}`} loading="lazy" />
-      )}
+      <Patch />
       <dl>
         {facts.map((f) => (
           <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>
@@ -102,7 +103,7 @@ const Approach = () => (
       <p>{approach}</p>
     </div>
     <ul>
-      {principles.map((p) => <li key={p}>{p}</li>)}
+      {principles.map((p, i) => <li key={p}><Flower kind={kinds[i % kinds.length]} />{p}</li>)}
     </ul>
   </section>
 );
@@ -203,7 +204,7 @@ const Contact = ({topic, onTopic}: {topic: string; onTopic: (title: string) => v
 const Footer = () => (
   <footer>
     <p>Якщо існує загроза життю, ваша чи когось поруч, телефонуйте <a href="tel:112">112</a>.</p>
-    <p suppressHydrationWarning>© {new Date().getFullYear()} {name}</p>
+    <p suppressHydrationWarning>© {new Date().getFullYear()} {fullName}</p>
   </footer>
 );
 
@@ -211,6 +212,7 @@ export default function App() {
   const [topic, setTopic] = useState(services[0].title);
   return (
     <div id="top">
+      <FlowerDefs />
       <a className="skip" href="#main">До змісту</a>
       <Header />
       <main id="main">

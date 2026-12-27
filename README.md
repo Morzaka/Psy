@@ -3,7 +3,7 @@
 Односторінковий сайт на React і Vite. Адреса: https://morzaka.github.io/Psy/
 
 - Тексти, ціни й контакти: `src/content.ts`
-- Портрет: покладіть файл у `public/` і впишіть його назву в `portrait` у `src/content.ts`
+- Портрет: `public/portrait.webp`
 
 ```sh
 npm install

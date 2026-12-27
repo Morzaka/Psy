@@ -3,11 +3,8 @@
 export const name = 'Галина Євгенівна';
 export const fullName = 'Галина Михальчишин';
 
-/**
- * Портрет. Покладіть файл у теку public і впишіть назву, наприклад 'portrait.jpg'.
- * Поки тут порожньо, сайт показує розділ «Про мене» без фото.
- */
-export const portrait = '';
+/** Портрет: файл у теці public. Щоб замінити фото, покладіть туди нове й змініть назву. */
+export const portrait = 'portrait.webp';
 
 export const phone = {label: '+38 (097) 500-94-30', e164: '+380975009430'};
 export const email = 'alina62m@gmail.com';

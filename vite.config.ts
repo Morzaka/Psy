@@ -1,24 +1,23 @@
-import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import path from 'path';
-import {defineConfig, loadEnv} from 'vite';
+import {defineConfig} from 'vite';
 
-export default defineConfig(({mode}) => {
-  const env = loadEnv(mode, '.', '');
-  return {
-    plugins: [react(), tailwindcss()],
-    define: {
-      'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY),
+// GitHub Pages serves the site from /Psy/. The deploy workflow passes the real
+// values, so a custom domain needs no change here.
+const basePath = `${(process.env.BASE_PATH || '/Psy').replace(/\/+$/, '')}/`;
+const siteUrl = `${(process.env.SITE_URL || 'https://morzaka.github.io/Psy').replace(/\/+$/, '')}/`;
+
+export default defineConfig(({command, isPreview}) => ({
+  base: command === 'build' || isPreview ? basePath : '/',
+  define: {__SITE_URL__: JSON.stringify(siteUrl)},
+  plugins: [
+    react(),
+    {
+      name: 'site-url',
+      transformIndexHtml: (html) => html.replaceAll('__SITE_URL__', siteUrl),
     },
-    resolve: {
-      alias: {
-        '@': path.resolve(__dirname, '.'),
-      },
-    },
-    server: {
-      // HMR is disabled in AI Studio via DISABLE_HMR env var.
-      // Do not modifyâfile watching is disabled to prevent flickering during agent edits.
-      hmr: process.env.DISABLE_HMR !== 'true',
-    },
-  };
-});
+  ],
+  server: {
+    // AI Studio sets DISABLE_HMR while its agent edits files.
+    hmr: process.env.DISABLE_HMR !== 'true',
+  },
+}));

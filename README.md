@@ -15,14 +15,14 @@ npm run build    # готовий сайт у dist/
 Кожна зміна в `main` публікується автоматично (`.github/workflows/deploy.yml`).
 Для цього в Settings → Pages → Source має бути вибрано «GitHub Actions».
 
-## Cloudflare Pages
+## Cloudflare Workers
 
-Workers & Pages → Create application → Pages → репозиторій `Psy`:
+Worker підключено до цього репозиторію. Налаштування в Settings → Build:
 
 - Production branch: `main`
 - Build command: `npm run build`
-- Build output directory: `dist`
+- Deploy command: `npx wrangler deploy`
+- Build variable `SITE_URL`: адреса сайту, наприклад `https://example.com`. З неї беруться
+  посилання для Google та соцмереж.
 
-Збірка сама розпізнає Cloudflare. Після підключення власного домену додайте змінну
-`SITE_URL`, наприклад `https://example.com`, і запустіть збірку ще раз: з неї беруться
-адреси для Google та соцмереж.
+Решта параметрів у `wrangler.jsonc`. Домени додаються в Cloudflare, а не в цьому файлі.

@@ -1,0 +1,6 @@
+{
+  "name": "aged-rain-39c7",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" },
+  "previews": {} // without this, Cloudflare builds of pull requests fail
+}

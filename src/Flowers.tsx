@@ -134,7 +134,7 @@ export const Wall = ({children}: {children: ReactNode}) => {
         <div className="wide"><Garden items={wide} w={780} h={790} /></div>
         <div className="narrow"><Garden items={narrow} w={390} h={450} /></div>
         <img
-          src={`${import.meta.env.BASE_URL}${portrait}`} width="640" height="640"
+          src={portrait} width="640" height="640"
           alt={`${fullName}, психолог`} fetchPriority="high"
         />
       </div>

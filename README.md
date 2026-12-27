@@ -15,13 +15,7 @@ npm run build    # готовий сайт у dist/
 Кожна зміна в `main` публікується автоматично (`.github/workflows/deploy.yml`).
 Для цього в Settings → Pages → Source має бути вибрано «GitHub Actions».
 
-## Cloudflare Workers
+## Cloudflare
 
-Worker підключено до цього репозиторію. Налаштування в Settings → Build:
-
-- Production branch: `main`
-- Build command: порожньо, Wrangler збирає сайт сам (`build` у `wrangler.jsonc`)
-- Deploy command: `npx wrangler deploy`
-
-Worker лише віддає готові файли, без серверного коду. Параметри у `wrangler.jsonc`,
-адреса сайту для Google та соцмереж у `vite.config.ts`. Домени додаються в Cloudflare, а не в цьому файлі.
+https://evgenivna.com.ua/ оновлюється після кожної зміни в `main`.
+Build command: `npm run build`, deploy command: `npx wrangler deploy`.

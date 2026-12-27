@@ -14,3 +14,15 @@ npm run build    # готовий сайт у dist/
 
 Кожна зміна в `main` публікується автоматично (`.github/workflows/deploy.yml`).
 Для цього в Settings → Pages → Source має бути вибрано «GitHub Actions».
+
+## Cloudflare Pages
+
+Workers & Pages → Create application → Pages → репозиторій `Psy`:
+
+- Production branch: `main`
+- Build command: `npm run build`
+- Build output directory: `dist`
+
+Збірка сама розпізнає Cloudflare. Після підключення власного домену додайте змінну
+`SITE_URL`, наприклад `https://example.com`, і запустіть збірку ще раз: з неї беруться
+адреси для Google та соцмереж.

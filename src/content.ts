@@ -63,8 +63,8 @@ export const about = [
 ];
 
 export const facts = [
-  {value: '30+', label: 'років практики'},
-  {value: '500+', label: 'задоволених клієнтів'},
+  {value: 30, label: 'років практики'},
+  {value: 150, label: 'клієнтів'},
 ];
 
 export const approach =

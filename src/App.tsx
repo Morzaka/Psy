@@ -1,9 +1,11 @@
-import {useState, type FormEvent} from 'react';
+import {useRef, useState, type FormEvent} from 'react';
+import {Breath} from './Breath.tsx';
 import {
   about, address, approach, email, facts, faq, fullName, messengers, name, nav, phone,
   principles, questions, services, socials,
 } from './content.ts';
-import {Flower, FlowerDefs, Patch, PortraitWall, type Kind} from './Flowers.tsx';
+import {Flower, FlowerDefs, Patch, Wall, type Kind} from './Flowers.tsx';
+import {useCount, useProgress, useReveal} from './motion.ts';
 
 const kinds: Kind[] = ['rose', 'yellow', 'orange', 'blue'];
 
@@ -12,9 +14,11 @@ const price = (n: number) => `від ${n} грн`;
 
 const Header = () => {
   const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLElement>(null);
   const close = () => setOpen(false);
+  useProgress(ref);
   return (
-    <header className="top" onKeyDown={(e) => e.key === 'Escape' && close()}>
+    <header className="top" ref={ref} onKeyDown={(e) => e.key === 'Escape' && close()}>
       <a className="brand" href="#top" onClick={close}>{fullName}</a>
       <button
         className="menu" type="button" aria-expanded={open} aria-controls="nav"
@@ -26,12 +30,13 @@ const Header = () => {
         {nav.map((l) => <a key={l.href} href={l.href} onClick={close}>{l.label}</a>)}
       </nav>
       <a className="btn call" href={telHref}>Подзвонити</a>
+      <span className="progress" aria-hidden="true"><Flower kind="orange" /></span>
     </header>
   );
 };
 
 const Hero = () => (
-  <section className="hero">
+  <Wall>
     <div className="hero-text">
       <h1>Поговорімо про те, що вас турбує</h1>
       <p>
@@ -43,16 +48,23 @@ const Hero = () => (
         <a className="btn ghost" href="#services">Послуги та ціни</a>
       </div>
       <p className="where">Пустомити та онлайн</p>
+      <p className="tip">Торкніться стіни, і там виросте квітка</p>
     </div>
-    <PortraitWall />
-  </section>
+  </Wall>
 );
 
-const Questions = () => (
+const Questions = ({onAsk}: {onAsk: (question: string) => void}) => (
   <section className="band questions">
     <h2>Запитання, з якими я працюю</h2>
     <ul>
-      {questions.map((q) => <li key={q}>«{q}»</li>)}
+      {questions.map((q, i) => (
+        <li key={q} data-reveal>
+          <a href="#contact" onClick={() => onAsk(q)}>
+            <span className="q">«{q}»</span>
+            <span className="ask"><Flower kind={kinds[i % kinds.length]} />Поговорити про це</span>
+          </a>
+        </li>
+      ))}
     </ul>
   </section>
 );
@@ -65,7 +77,7 @@ const Services = ({onPick}: {onPick: (title: string) => void}) => (
     </p>
     <ul className="services">
       {services.map((s, i) => (
-        <li key={s.title}>
+        <li key={s.title} data-reveal>
           <Flower kind={kinds[i % kinds.length]} />
           <h3>{s.title}</h3>
           <p>{s.desc}</p>
@@ -79,6 +91,12 @@ const Services = ({onPick}: {onPick: (title: string) => void}) => (
   </section>
 );
 
+const Fact = ({value, label}: {value: number; label: string}) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const shown = useCount(ref, value);
+  return <div ref={ref}><dt>{label}</dt><dd>{shown}+</dd></div>;
+};
+
 const About = () => (
   <section className="band about" id="about">
     <div>
@@ -88,9 +106,7 @@ const About = () => (
     <div className="about-side">
       <Patch />
       <dl>
-        {facts.map((f) => (
-          <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>
-        ))}
+        {facts.map((f) => <Fact key={f.label} {...f} />)}
       </dl>
     </div>
   </section>
@@ -103,7 +119,7 @@ const Approach = () => (
       <p>{approach}</p>
     </div>
     <ul>
-      {principles.map((p, i) => <li key={p}><Flower kind={kinds[i % kinds.length]} />{p}</li>)}
+      {principles.map((p, i) => <li key={p} data-reveal><Flower kind={kinds[i % kinds.length]} />{p}</li>)}
     </ul>
   </section>
 );
@@ -113,7 +129,7 @@ const Faq = () => (
     <h2>Перед першою зустріччю</h2>
     <div>
       {faq.map((f) => (
-        <details key={f.q}>
+        <details key={f.q} data-reveal>
           <summary>{f.q}</summary>
           <p>{f.a}</p>
         </details>
@@ -122,10 +138,16 @@ const Faq = () => (
   </section>
 );
 
-const Contact = ({topic, onTopic}: {topic: string; onTopic: (title: string) => void}) => {
+type ContactProps = {
+  topic: string;
+  onTopic: (title: string) => void;
+  note: string;
+  onNote: (text: string) => void;
+};
+
+const Contact = ({topic, onTopic, note, onNote}: ContactProps) => {
   const [person, setPerson] = useState('');
   const [format, setFormat] = useState('онлайн');
-  const [note, setNote] = useState('');
   const [status, setStatus] = useState('');
 
   const message = [
@@ -188,7 +210,7 @@ const Contact = ({topic, onTopic}: {topic: string; onTopic: (title: string) => v
           ))}
         </fieldset>
         <label htmlFor="note">Що вас турбує (за бажанням)</label>
-        <textarea id="note" rows={4} value={note} onChange={(e) => setNote(e.target.value)} />
+        <textarea id="note" rows={4} value={note} onChange={(e) => onNote(e.target.value)} />
         <div className="actions">
           <button className="btn" type="submit">Відкрити лист</button>
           <button className="btn ghost" type="button" onClick={copy}>Скопіювати текст</button>
@@ -210,6 +232,13 @@ const Footer = () => (
 
 export default function App() {
   const [topic, setTopic] = useState(services[0].title);
+  const [note, setNote] = useState('');
+  useReveal();
+
+  // Never replace what the visitor typed, only an earlier question picked here.
+  const ask = (q: string) =>
+    setNote((now) => (!now.trim() || questions.includes(now) ? q : now));
+
   return (
     <div id="top">
       <FlowerDefs />
@@ -217,12 +246,13 @@ export default function App() {
       <Header />
       <main id="main">
         <Hero />
-        <Questions />
+        <Questions onAsk={ask} />
         <Services onPick={setTopic} />
         <About />
         <Approach />
+        <Breath />
         <Faq />
-        <Contact topic={topic} onTopic={setTopic} />
+        <Contact topic={topic} onTopic={setTopic} note={note} onNote={setNote} />
       </main>
       <Footer />
     </div>

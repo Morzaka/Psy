@@ -1,10 +1,12 @@
-import {portrait, fullName} from './content.ts';
+import {useRef, useState, type CSSProperties, type MouseEvent, type ReactNode} from 'react';
+import {fullName, portrait} from './content.ts';
+import {calm, useParallax} from './motion.ts';
 
 // The painted flowers continue the wall behind Halyna in the portrait.
 export type Kind = 'rose' | 'yellow' | 'orange' | 'blue' | 'fern' | 'stem';
 type Placed = [kind: Kind, x: number, y: number, scale?: number, rotate?: number];
 
-const petals = (n: number, draw: (i: number) => React.ReactNode) =>
+const petals = (n: number, draw: (i: number) => ReactNode) =>
   Array.from({length: n}, (_, i) => <g key={i} transform={`rotate(${(360 / n) * i})`}>{draw(i)}</g>);
 
 /** Shapes used by every <Flower>; rendered once per page. */
@@ -53,9 +55,33 @@ export const FlowerDefs = () => (
   </svg>
 );
 
-const Bunch = ({items}: {items: Placed[]}) =>
-  items.map(([kind, x, y, scale = 1, rotate = 0]) => (
-    <use key={`${x} ${y}`} href={`#f-${kind}`} transform={`translate(${x} ${y}) rotate(${rotate}) scale(${scale})`} />
+const spin = (el: Element) => {
+  if (calm()) return;
+  el.animate(
+    [{transform: 'none'}, {transform: 'scale(1.35) rotate(200deg)', offset: 0.55}, {transform: 'rotate(360deg)'}],
+    {duration: 900, easing: 'cubic-bezier(.3,.7,.3,1)'},
+  );
+};
+
+/**
+ * Flowers placed on a `w` by `h` board. Three nested elements keep the motions
+ * apart: parallax on the span, opening and swaying on <i>, the click spin on the svg.
+ */
+const Garden = ({items, w, h}: {items: Placed[]; w: number; h: number}) =>
+  items.map(([kind, x, y, scale = 1, rotate = 0], i) => (
+    <span
+      key={`${x} ${y}`} className="bloom" aria-hidden="true"
+      style={{
+        left: `${(x / w) * 100}%`, top: `${(y / h) * 100}%`, width: `${(scale / w) * 10000}%`,
+        rotate: `${rotate}deg`, '--d': 10 + ((i * 7) % 5) * 9, '--i': i,
+      } as CSSProperties}
+    >
+      <i>
+        <svg viewBox="-50 -50 100 100" onClick={(e) => spin(e.currentTarget)}>
+          <use href={`#f-${kind}`} />
+        </svg>
+      </i>
+    </span>
   ));
 
 export const Flower = ({kind}: {kind: Kind}) => (
@@ -77,16 +103,56 @@ const narrow: Placed[] = [
   ['blue', 340, 400, 0.8], ['rose', 300, 428, 0.6], ['fern', 90, 425, 0.55, -70],
 ];
 
-export const PortraitWall = () => (
-  <div className="wall">
-    <svg className="wide" viewBox="0 0 780 790" aria-hidden="true"><Bunch items={wide} /></svg>
-    <svg className="narrow" viewBox="0 0 390 450" aria-hidden="true"><Bunch items={narrow} /></svg>
-    <img
-      src={`${import.meta.env.BASE_URL}${portrait}`} width="640" height="640"
-      alt={`${fullName}, психолог`} fetchPriority="high"
-    />
-  </div>
-);
+const grown: Kind[] = ['blue', 'rose', 'stem', 'yellow', 'fern', 'orange'];
+type Planted = {id: number; kind: Kind; x: number; y: number; size: number; turn: number};
+
+/** The hero wall: a click on an empty spot grows a new flower there. */
+export const Wall = ({children}: {children: ReactNode}) => {
+  const ref = useRef<HTMLElement>(null);
+  const count = useRef(0);
+  const [planted, setPlanted] = useState<Planted[]>([]);
+  useParallax(ref);
+
+  const plant = (e: MouseEvent<HTMLElement>) => {
+    if ((e.target as Element).closest('a, button, h1, p, img, .bloom svg')) return;
+    const box = e.currentTarget.getBoundingClientRect();
+    const id = count.current++;
+    setPlanted((all) => [...all.slice(-39), {
+      id,
+      kind: grown[id % grown.length],
+      x: ((e.clientX - box.left) / box.width) * 100,
+      y: ((e.clientY - box.top) / box.height) * 100,
+      size: 60 + Math.random() * 36,
+      turn: Math.random() * 50 - 25,
+    }]);
+  };
+
+  return (
+    <section className="hero" ref={ref} onClick={plant}>
+      {children}
+      <div className="wall">
+        <div className="wide"><Garden items={wide} w={780} h={790} /></div>
+        <div className="narrow"><Garden items={narrow} w={390} h={450} /></div>
+        <img
+          src={`${import.meta.env.BASE_URL}${portrait}`} width="640" height="640"
+          alt={`${fullName}, психолог`} fetchPriority="high"
+        />
+      </div>
+      {planted.map((p) => (
+        <span
+          key={p.id} className="bloom planted" aria-hidden="true"
+          style={{left: `${p.x}%`, top: `${p.y}%`, width: p.size, rotate: `${p.turn}deg`, '--d': 14, '--i': 0} as CSSProperties}
+        >
+          <i>
+            <svg viewBox="-50 -50 100 100" onClick={(e) => spin(e.currentTarget)}>
+              <use href={`#f-${p.kind}`} />
+            </svg>
+          </i>
+        </span>
+      ))}
+    </section>
+  );
+};
 
 const patch: Placed[] = [
   ['stem', 70, 176, 1.3, -10], ['yellow', 190, 210, 1.2], ['fern', 265, 90, 1, 24],
@@ -94,6 +160,8 @@ const patch: Placed[] = [
 ];
 
 /** A loose handful of flowers for the side of a section. */
-export const Patch = () => (
-  <svg className="patch" viewBox="0 0 500 300" aria-hidden="true"><Bunch items={patch} /></svg>
-);
+export const Patch = () => {
+  const ref = useRef<HTMLDivElement>(null);
+  useParallax(ref);
+  return <div className="patch" ref={ref}><Garden items={patch} w={500} h={300} /></div>;
+};
